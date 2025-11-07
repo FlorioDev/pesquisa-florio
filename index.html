@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pesquisa de Satisfação - Florio Alimentos</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2c5aa0;
+            --primary-light: #4a7bc8;
+            --secondary-color: #4CAF50;
+            --light-color: #f9f9f9;
+            --dark-color: #333;
+            --border-color: #e0e0e0;
+            --shadow: 0 4px 12px rgba(0,0,0,0.08);
+            --shadow-hover: 0 6px 18px rgba(0,0,0,0.12);
+            --radius: 12px;
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            color: var(--dark-color);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 30px 25px;
+            border-radius: var(--radius) var(--radius) 0 0;
+            text-align: center;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%23ffffff" fill-opacity="0.1" d="M0,96L48,112C96,128,192,160,288,186.7C384,213,480,235,576,213.3C672,192,768,128,864,128C960,128,1056,192,1152,192C1248,192,1344,128,1392,96L1440,64L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>');
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header h1 {
+            margin-bottom: 10px;
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+        
+        .logo {
+            margin-bottom: 15px;
+            font-size: 2.5rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .intro {
+            background-color: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            border-radius: 0 0 var(--radius) var(--radius);
+            font-size: 1rem;
+            line-height: 1.6;
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .form-container {
+            background-color: white;
+            padding: 25px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        
+        .form-group:last-of-type {
+            border-bottom: none;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            color: #444;
+        }
+        
+        .required::after {
+            content: " *";
+            color: #e74c3c;
+        }
+        
+        input[type="text"],
+        input[type="email"],
+        textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 15px;
+            transition: var(--transition);
+            background-color: #fdfdfd;
+        }
+        
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(44, 90, 160, 0.1);
+            background-color: white;
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .rating-container {
+            margin-top: 12px;
+        }
+        
+        .rating-options {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        
+        .rating-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .rating-option input {
+            display: none;
+        }
+        
+        .rating-card {
+            width: 100%;
+            padding: 14px 8px;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 2px solid #e0e0e0;
+            background-color: #f9f9f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 90px;
+            height: 100%;
+        }
+        
+        .rating-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: #555;
+        }
+        
+        .rating-label {
+            font-size: 0.8rem;
+            color: #777;
+            font-weight: 500;
+            line-height: 1.2;
+        }
+        
+        /* Cores para cada opção */
+        .rating-option:nth-child(1) .rating-card {
+            border-color: #ff6b6b;
+        }
+        
+        .rating-option:nth-child(2) .rating-card {
+            border-color: #ffa726;
+        }
+        
+        .rating-option:nth-child(3) .rating-card {
+            border-color: #ffd54f;
+        }
+        
+        .rating-option:nth-child(4) .rating-card {
+            border-color: #a5d6a7;
+        }
+        
+        .rating-option:nth-child(5) .rating-card {
+            border-color: #4caf50;
+        }
+        
+        .rating-option input:checked + .rating-card {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            border-width: 3px;
+        }
+        
+        .rating-option:nth-child(1) input:checked + .rating-card {
+            background-color: #ffebee;
+            border-color: #e53935;
+        }
+        
+        .rating-option:nth-child(2) input:checked + .rating-card {
+            background-color: #fff3e0;
+            border-color: #fb8c00;
+        }
+        
+        .rating-option:nth-child(3) input:checked + .rating-card {
+            background-color: #fffde7;
+            border-color: #fdd835;
+        }
+        
+        .rating-option:nth-child(4) input:checked + .rating-card {
+            background-color: #e8f5e9;
+            border-color: #66bb6a;
+        }
+        
+        .rating-option:nth-child(5) input:checked + .rating-card {
+            background-color: #e8f5e9;
+            border-color: #2e7d32;
+        }
+        
+        .rating-option:hover .rating-card {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .optional {
+            color: #888;
+            font-weight: normal;
+            font-size: 0.85em;
+        }
+        
+        .btn-submit {
+            background: linear-gradient(135deg, var(--secondary-color) 0%, #5cbf60 100%);
+            color: white;
+            border: none;
+            padding: 16px 25px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            transition: var(--transition);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(76, 175, 80, 0.3);
+            margin-top: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-submit::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: 0.5s;
+        }
+        
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(76, 175, 80, 0.4);
+        }
+        
+        .btn-submit:hover::before {
+            left: 100%;
+        }
+        
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+        
+        .btn-icon {
+            margin-right: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .footer {
+            text-align: center;
+            color: #777;
+            font-size: 0.9rem;
+            padding: 15px 0;
+            width: 100%;
+        }
+        
+        .progress-bar {
+            height: 5px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        @media (max-width: 768px) {
+            .rating-options {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .rating-option {
+                margin: 0;
+                min-width: 100%;
+            }
+            
+            .rating-card {
+                flex-direction: row;
+                justify-content: flex-start;
+                padding: 12px 15px;
+                min-height: auto;
+            }
+            
+            .rating-value {
+                margin-bottom: 0;
+                margin-right: 15px;
+                font-size: 1.3rem;
+            }
+            
+            .rating-label {
+                text-align: left;
+                font-size: 0.9rem;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 0 10px;
+            }
+            
+            .header {
+                padding: 25px 20px;
+            }
+            
+            .header h1 {
+                font-size: 1.7rem;
+            }
+            
+            .form-container {
+                padding: 20px 15px;
+            }
+            
+            .btn-submit {
+                padding: 14px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-utensils"></i>
+                </div>
+                <h1>Pesquisa de Satisfação</h1>
+                <p>Florio Alimentos</p>
+            </div>
+        </div>
+        
+        <div class="intro">
+            <p>Sua opinião é muito importante para que possamos melhorar nossos serviços e produtos.<br>
+            Responda esta breve pesquisa para nos ajudar a atender melhor às suas necessidades.</p>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress" id="formProgress"></div>
+        </div>
+        
+        <div class="form-container">
+            <form id="satisfactionForm">
+                <div class="form-group">
+                    <label for="client" class="required">Cliente:</label>
+                    <input type="text" id="client" name="client" required placeholder="Nome da empresa">
+                </div>
+                
+                <div class="form-group">
+                    <label for="contact" class="required">Nome do contato:</label>
+                    <input type="text" id="contact" name="contact" required placeholder="Seu nome completo">
+                </div>
+                
+                <div class="form-group">
+                    <label for="email" class="required">E-mail:</label>
+                    <input type="email" id="email" name="email" required placeholder="seu.email@exemplo.com">
+                </div>
+                
+                <div class="form-group">
+                    <label for="date">Data:</label>
+                    <input type="text" id="date" name="date" readonly>
+                </div>
+                
+                <div class="form-group">
+                    <label class="required">1. Qual o seu nível de satisfação em relação aos nossos produtos e serviços?</label>
+                    <div class="rating-container">
+                        <div class="rating-options">
+                            <div class="rating-option">
+                                <input type="radio" id="q1-1" name="q1" value="1">
+                                <label for="q1-1" class="rating-card">
+                                    <span class="rating-value">1</span>
+                                    <span class="rating-label">Muito Insatisfeito</span>
+                                </label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" id="q1-2" name="q1" value="2">
+                                <label for="q1-2" class="rating-card">
+                                    <span class="rating-value">2</span>
+                                    <span class="rating-label">Insatisfeito</span>
+                                </label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" id="q1-3" name="q1" value="3">
+                                <label for="q1-3" class="rating-card">
+                                    <span class="rating-value">3</span>
+                                    <span class="rating-label">Neutro</span>
+                                </label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" id="q1-4" name="q1" value="4">
+                                <label for="q1-4" class="rating-card">
+                                    <span class="rating-value">4</span>
+                                    <span class="rating-label">Satisfeito</span>
+                                </label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" id="q1-5" name="q1" value="5">
+                                <label for="q1-5" class="rating-card">
+                                    <span class="rating-value">5</span>
+                                    <span class="rating-label">Muito Satisfeito</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="required">2. Qual o seu nível de confiança em relação aos nossos produtos e serviços?</label>
+                    <div class="rating-container">
+                        <div class="rating-options">
+                            <div class="rating-option">
+                                <input type="radio" id="q2-1" name="q2" value="1">
+                                <label for="q2-1" class="rating-card">
+                                    <span class="rating-value">1</span>
+                                    <span class="rating-label">Nenhuma Confiança</span>
+                                </label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" id="q2-2" name="q2" value="2">
+                                <label for="q2-2" class="rating-card">
+                                    <span class="rating-value">2</span>
+                                    <span class="rating-label">Pouca Confiança</span>
+                                </label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" id="q2-3" name="q2" value="3">
+                                <label for="q2-3" class="rating-card">
+                                    <span class="rating-value">3</span>
+                                    <span class="rating-label">Confiança Moderada</span>
+                                </label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" id="q2-4" name="q2" value="4">
+                                <label for="q2-4" class="rating-card">
+                                    <span class="rating-value">4</span>
+                                    <span class="rating-label">Boa Confiança</span>
+                                </label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" id="q2-5" name="q2" value="5">
+                                <label for="q2-5" class="rating-card">
+                                    <span class="rating-value">5</span>
+                                    <span class="rating-label">Total Confiança</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="required">3. Dê uma nota para a qualidade dos nossos produtos</label>
+                    <div class="rating-container">
+                        <div class="rating-options">
+                            <div class="rating-option">
+                                <input type="radio" id="q3-1" name="q3" value="1">
+                                <label for="q3-1" class="rating-card">
+                                    <span class="rating-value">1</span>
+                                    <span class="rating-label">Péssima</span>
+                                </label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" id="q3-2" name="q3" value="2">
+                                <label for="q3-2" class="rating-card">
+                                    <span class="rating-value">2</span>
+                                    <span class="rating-label">Ruim</span>
+                                </label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" id="q3-3" name="q3" value="3">
+                                <label for="q3-3" class="rating-card">
+                                    <span class="rating-value">3</span>
+                                    <span class="rating-label">Regular</span>
+                                </label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" id="q3-4" name="q3" value="4">
+                                <label for="q3-4" class="rating-card">
+                                    <span class="rating-value">4</span>
+                                    <span class="rating-label">Boa</span>
+                                </label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" id="q3-5" name="q3" value="5">
+                                <label for="q3-5" class="rating-card">
+                                    <span class="rating-value">5</span>
+                                    <span class="rating-label">Excelente</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="required">4. Dê uma nota para o nosso sistema de entrega / logística</label>
+                    <div class="rating-container">
+                        <div class="rating-options">
+                            <div class="rating-option">
+                                <input type="radio" id="q4-1" name="q4" value="1">
+                                <label for="q4-1" class="rating-card">
+                                    <span class="rating-value">1</span>
+                                    <span class="rating-label">Péssimo</span>
+                                </label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" id="q4-2" name="q4" value="2">
+                                <label for="q4-2" class="rating-card">
+                                    <span class="rating-value">2</span>
+                                    <span class="rating-label">Ruim</span>
+                                </label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" id="q4-3" name="q4" value="3">
+                                <label for="q4-3" class="rating-card">
+                                    <span class="rating-value">3</span>
+                                    <span class="rating-label">Regular</span>
+                                </label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" id="q4-4" name="q4" value="4">
+                                <label for="q4-4" class="rating-card">
+                                    <span class="rating-value">4</span>
+                                    <span class="rating-label">Bom</span>
+                                </label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" id="q4-5" name="q4" value="5">
+                                <label for="q4-5" class="rating-card">
+                                    <span class="rating-value">5</span>
+                                    <span class="rating-label">Excelente</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="required">5. Dê uma nota para o nosso suporte de vendas e atendimento</label>
+                    <div class="rating-container">
+                        <div class="rating-options">
+                            <div class="rating-option">
+                                <input type="radio" id="q5-1" name="q5" value="1">
+                                <label for="q5-1" class="rating-card">
+                                    <span class="rating-value">1</span>
+                                    <span class="rating-label">Péssimo</span>
+                                </label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" id="q5-2" name="q5" value="2">
+                                <label for="q5-2" class="rating-card">
+                                    <span class="rating-value">2</span>
+                                    <span class="rating-label">Ruim</span>
+                                </label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" id="q5-3" name="q5" value="3">
+                                <label for="q5-3" class="rating-card">
+                                    <span class="rating-value">3</span>
+                                    <span class="rating-label">Regular</span>
+                                </label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" id="q5-4" name="q5" value="4">
+                                <label for="q5-4" class="rating-card">
+                                    <span class="rating-value">4</span>
+                                    <span class="rating-label">Bom</span>
+                                </label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" id="q5-5" name="q5" value="5">
+                                <label for="q5-5" class="rating-card">
+                                    <span class="rating-value">5</span>
+                                    <span class="rating-label">Excelente</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="required">6. Você indicaria a Florio Alimentos a alguém?</label>
+                    <div class="rating-container">
+                        <div class="rating-options">
+                            <div class="rating-option">
+                                <input type="radio" id="q6-1" name="q6" value="1">
+                                <label for="q6-1" class="rating-card">
+                                    <span class="rating-value">1</span>
+                                    <span class="rating-label">Não indicaria</span>
+                                </label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" id="q6-2" name="q6" value="2">
+                                <label for="q6-2" class="rating-card">
+                                    <span class="rating-value">2</span>
+                                    <span class="rating-label">Talvez não</span>
+                                </label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" id="q6-3" name="q6" value="3">
+                                <label for="q6-3" class="rating-card">
+                                    <span class="rating-value">3</span>
+                                    <span class="rating-label">Indiferente</span>
+                                </label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" id="q6-4" name="q6" value="4">
+                                <label for="q6-4" class="rating-card">
+                                    <span class="rating-value">4</span>
+                                    <span class="rating-label">Provavelmente sim</span>
+                                </label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" id="q6-5" name="q6" value="5">
+                                <label for="q6-5" class="rating-card">
+                                    <span class="rating-value">5</span>
+                                    <span class="rating-label">Com certeza</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="observations">Observações: <span class="optional">(opcional)</span></label>
+                    <textarea id="observations" name="observations" placeholder="Deixe aqui seus comentários, sugestões ou observações..."></textarea>
+                </div>
+                
+                <button type="submit" class="btn-submit">
+                    <i class="fab fa-whatsapp btn-icon"></i>
+                    Enviar Pesquisa via WhatsApp
+                </button>
+            </form>
+        </div>
+        
+        <div class="footer">
+            <p>Florio Alimentos &copy; 2023 - Todos os direitos reservados</p>
+        </div>
+    </div>
+
+    <script>
+        // Definir data atual automaticamente
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date();
+            const formattedDate = today.toLocaleDateString('pt-BR');
+            document.getElementById('date').value = formattedDate;
+            
+            // Inicializar barra de progresso
+            updateProgressBar();
+            
+            // Adicionar eventos para atualizar a barra de progresso
+            const formInputs = document.querySelectorAll('input, textarea');
+            formInputs.forEach(input => {
+                input.addEventListener('input', updateProgressBar);
+                if (input.type === 'radio') {
+                    input.addEventListener('change', updateProgressBar);
+                }
+            });
+        });
+        
+        // Atualizar barra de progresso
+        function updateProgressBar() {
+            const totalFields = 9; // 3 campos de texto + 6 perguntas
+            let completedFields = 0;
+            
+            // Verificar campos de texto
+            const textFields = ['client', 'contact', 'email'];
+            textFields.forEach(field => {
+                if (document.getElementById(field).value.trim() !== '') {
+                    completedFields++;
+                }
+            });
+            
+            // Verificar perguntas de avaliação
+            const questions = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6'];
+            questions.forEach(question => {
+                if (document.querySelector(`input[name="${question}"]:checked`)) {
+                    completedFields++;
+                }
+            });
+            
+            // Calcular porcentagem
+            const progressPercentage = (completedFields / totalFields) * 100;
+            document.getElementById('formProgress').style.width = `${progressPercentage}%`;
+        }
+        
+        // Enviar formulário para WhatsApp
+        document.getElementById('satisfactionForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Coletar dados do formulário
+            const client = document.getElementById('client').value;
+            const contact = document.getElementById('contact').value;
+            const email = document.getElementById('email').value;
+            const date = document.getElementById('date').value;
+            const observations = document.getElementById('observations').value;
+            
+            // Coletar respostas das perguntas
+            const q1 = document.querySelector('input[name="q1"]:checked')?.value || 'Não respondido';
+            const q2 = document.querySelector('input[name="q2"]:checked')?.value || 'Não respondido';
+            const q3 = document.querySelector('input[name="q3"]:checked')?.value || 'Não respondido';
+            const q4 = document.querySelector('input[name="q4"]:checked')?.value || 'Não respondido';
+            const q5 = document.querySelector('input[name="q5"]:checked')?.value || 'Não respondido';
+            const q6 = document.querySelector('input[name="q6"]:checked')?.value || 'Não respondido';
+            
+            // Criar mensagem formatada
+            let message = `*Pesquisa de Satisfação - Florio Alimentos*\n\n`;
+            message += `*Cliente:* ${client}\n`;
+            message += `*Contato:* ${contact}\n`;
+            message += `*E-mail:* ${email}\n`;
+            message += `*Data:* ${date}\n\n`;
+            message += `*RESPOSTAS:*\n`;
+            message += `1. Nível de satisfação: *${q1}*\n`;
+            message += `2. Nível de confiança: *${q2}*\n`;
+            message += `3. Qualidade dos produtos: *${q3}*\n`;
+            message += `4. Sistema de entrega/logística: *${q4}*\n`;
+            message += `5. Suporte de vendas/atendimento: *${q5}*\n`;
+            message += `6. Indicação: *${q6}*\n\n`;
+            
+            if (observations.trim() !== '') {
+                message += `*Observações:*\n${observations}\n\n`;
+            }
+            
+            message += `_Enviado via formulário web_`;
+            
+            // Codificar mensagem para URL
+            const encodedMessage = encodeURIComponent(message);
+            
+            // Número do WhatsApp atualizado
+            const phoneNumber = '5511976374282';
+            
+            // Criar URL do WhatsApp
+            const whatsappURL = `https://wa.me/${phoneNumber}?text=${encodedMessage}`;
+            
+            // Abrir WhatsApp
+            window.open(whatsappURL, '_blank');
+        });
+    </script>
+</body>
+</html>
